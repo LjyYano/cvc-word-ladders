@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVC Word Ladders · Change One Letter</title>
+<meta name="description" content="Six free word ladders for beginning readers. Follow three clues, swap a single letter each time and read the new word.">
+<style>
+*{box-sizing:border-box}body{font:18px/1.5 system-ui;background:#f8f4e8;color:#223831;margin:auto;max-width:680px;padding:5vh 20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:2px solid;padding-bottom:14px;font-weight:750}h1{font: bold clamp(35px,7vw,58px)/1.1 Georgia;margin-bottom:8px}p{margin-top:0}button,input{font:inherit;color:inherit}button{border:1px solid #205b48;background:transparent;padding:10px 16px;border-radius:12px;font-weight:650;cursor:pointer}button:hover{background:#e2ebd6}button[aria-current],#check{background:#205b48;color:white}nav button{flex:1;padding:8px 0}section{text-align:center;padding:26px 15px 16px;background:white;border:1px solid #d6d9cc;border-radius:18px;margin:22px 0}#word{display:flex;justify-content:center;gap:9px;margin:20px 0}b{background:#ffde84;border-bottom:4px solid #d89823;border-radius:10px;font:700 52px/1.45 system-ui;width:1.35em}#clue{font: bold 24px/1.3 Georgia;margin:12px auto 16px}#path{color:#52685f;min-height:28px}input{width:126px;padding:7px 10px;border-radius:10px;border:2px solid #618171;font-size:22px;letter-spacing:5px;text-align:center;margin-right:8px}#status{min-height:1.5em;margin:12px 0 0;font-weight:600}a{color:#165540;text-underline-offset:3px}footer{font-size:16px}.row button{font-size:16px;border:0;text-decoration:underline}button:focus-visible{outline:3px solid #d18d0f}
+</style>
+<header><span>◇ WorksheetKite</span><span>Phonics · CVC</span></header>
+<h1>Change one letter</h1>
+<p>Read the word. Use the clue to make a new word by changing just one letter.</p>
+<nav aria-label="Choose a ladder"></nav>
+<section>
+<div id="path" aria-live="polite"></div>
+<div id="word"></div>
+<div id="clue">A small bed for camping</div>
+<form><input maxlength="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your three-letter word" required><button id="check">Check</button></form>
+<p id="status" role="status"></p>
+<div class="row"><button id="hint">Hint</button><button id="reset">Start over</button></div>
+</section>
+<footer><p><strong>Take it to paper.</strong> Write the four words from your ladder. Circle the letter that changed at each step. Try a new set with these <a href="https://worksheetkite.com/cvc-worksheets">printable short-vowel activities</a>.</p>
+<a href="https://github.com/LjyYano/cvc-word-ladders#readme">Teacher guide and partner cards</a></footer>
+<script src="ladders.js"></script>
+<script>
+const el=s=>document.querySelector(s)
+const input=el('input'),statusBox=el('#status')
+let index,step,hints
+ladders.forEach((row,i)=>{
+ const button=document.createElement('button')
+ button.textContent=row[0]
+ button.onclick=()=>start(i)
+ el('nav').append(button)
+})
+function start(i){
+ index=i
+ step=0
+ Array.from(el('nav').children).forEach((b,j)=>i===j?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))
+ show()
+}
+function current(){return step?ladders[index][step][0]:ladders[index][0]}
+function show(){
+ const row=ladders[index],finished=step===3
+ el('#path').textContent=[row[0],...row.slice(1,step+1).map(pair=>pair[0])].join('  →  ')
+ el('#word').replaceChildren(...Array.from(current(),letter=>{const b=document.createElement('b');b.textContent=letter;return b}))
+ el('#clue').textContent=finished?'You made it! Read all four words.':row[step+1][1]
+ input.value=''
+ input.hidden=finished
+ input.required=!finished
+ el('#check').textContent=finished?'Next ladder':'Check'
+ el('#hint').disabled=finished
+ el('#hint').textContent=finished?'Complete':'Hint'
+ statusBox.textContent=''
+ hints=0
+}
+el('form').onsubmit=e=>{
+ e.preventDefault()
+ if(step===3){start((index+1)%ladders.length);input.focus();return}
+ const guess=input.value.trim().toLowerCase()
+ if(guess===ladders[index][step+1][0]){
+  step++
+  show()
+  if(step<3){statusBox.textContent='Yes! Try the next clue.';input.focus()}else el('#check').focus()
+ }else{
+  statusBox.textContent= !/^[a-z]{3}$/.test(guess)?'Use three letters.':[...guess].filter((c,i)=>c!==current()[i]).length===1?'Try another word that fits the clue.':'Change only one letter.'
+  input.select()
+ }
+}
+el('#hint').onclick=()=>{
+ const target=ladders[index][step+1][0],i=[...target].findIndex((c,j)=>current()[j]!==c)
+ statusBox.textContent=hints++?'Try the letter “'+target[i]+'”.':'Change the '+['first','middle','last'][i]+' letter.'
+ input.focus()
+}
+el('#reset').onclick=()=>start(index)
+start(0)
+</script>
+</html>

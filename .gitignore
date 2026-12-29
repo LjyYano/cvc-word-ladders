@@ -1,0 +1,13 @@
+.DS_Store
+.env*
+*.pem
+*.key
+*.db
+*.sqlite*
+node_modules/
+*.log
+dist/
+.output/
+.nitro/
+src/paraglide/
+src/routeTree.gen.ts
